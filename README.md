@@ -2,6 +2,7 @@
 
 ## **Project Focus:** Backend Security · Concurrency Control · Distributed Systems · Database Consistency
 
+
 A security-focused backend system built to handle concurrent ticket reservations while preventing unauthorized access, duplicate bookings, and inventory overselling.
 
 **Tech Stack:** Python · FastAPI · PostgreSQL · Redis · Docker · JWT
