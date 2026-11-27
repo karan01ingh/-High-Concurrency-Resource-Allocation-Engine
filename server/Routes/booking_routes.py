@@ -1,11 +1,19 @@
 from fastapi import APIRouter,Request
 from Controllers.booking_controller import create_booking,cancel_booking
+from Schemas.booking_schema import BookingRequest
 router=APIRouter()
 
-@router.post("/{user_id}/{event_id}")
-async def create_booking_route(request:Request,user_id:int,event_id:int):
-    return await create_booking(request,user_id,event_id)
+@router.post("/{event_id}")
+async def create_booking_route(
+    request: Request,
+    event_id: int,
+    data: BookingRequest
+):
+    user_id = request.state.user["userid"]
 
-@router.delete("/{user_id}/{booking_id}")
-async def cancel_booking_route(user_id:int,booking_id:int):
-    return await cancel_booking(user_id,booking_id)
+    return await create_booking(user_id, event_id, data)
+
+@router.delete("/{booking_id}")
+async def cancel_booking_route(request: Request, booking_id: int):
+    user_id = request.state.user["userid"]
+    return await cancel_booking(user_id, booking_id)

@@ -27,11 +27,10 @@ export default function App() {
 
         <Route path="/user-dashboard" element={<UserDashboard />} />
         <Route path="/organizer-dashboard" element={<OrganizerDashboard />} />
-
+        <Route path="/events" element={<MyEvents />} />
         <Route path="/create-event" element={<CreateEvent />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/booking-payment" element={<BookingPayment />} />
-        <Route path="/my-events" element={<MyEvents />} />
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path="/booking-confirmation" element={<BookingConfirmation />} />
 

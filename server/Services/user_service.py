@@ -6,6 +6,7 @@ import psycopg
 import bcrypt
 import re
 from utils.jwt import create_access_token
+from fastapi.responses import JSONResponse
 
 db = DB()
 
@@ -36,7 +37,6 @@ async def get_user_by_id_service(user_id):
             message="Internal Error in get_user_by_id_service",
             additional_response={"Error": str(e)},
         )
-
 
 async def update_user_service(user_id, user_data):
     try:
@@ -95,8 +95,6 @@ async def update_user_service(user_id, user_data):
             message="Internal Error in update_user_service",
             additional_response={"Error": str(e)},
         )
-
-
 
 async def signup_service(user_data):
     try:
@@ -173,8 +171,8 @@ async def signup_service(user_data):
 
         base_query = """
             INSERT INTO users
-            (username, role, email, phonecontact, password)
-            VALUES (%s, %s, %s, %s, %s)
+            (username, role, email, phonecontact, password,money_left)
+            VALUES (%s, %s, %s, %s, %s, %s)
             RETURNING userid
         """
 
@@ -184,6 +182,7 @@ async def signup_service(user_data):
             user_data.get("email"),
             user_data.get("phonecontact"),
             hashed_password,
+            2000
         )
 
         result = await db.modify(base_query, params)
@@ -327,76 +326,17 @@ async def signin_service(user_data):
             additional_response={}
         )
 
-async def get_all_users_service(
-    search_value, filter_value, order_col, order_col_dir, limit, offset
-):
-    try:
-        print("search:",search_value)
-        print("filter_value:",filter_value)
-        # searching
-        where = []
-        if search_value:
-            where.append(f"""(
-                CAST(userid AS TEXT) ILIKE '%{search_value}%' OR
-                CAST(username AS TEXT) ILIKE '%{search_value}%' OR
-                CAST(email AS TEXT) ILIKE '%{search_value}%' OR
-                CAST(phonecontact AS TEXT) ILIKE '%{search_value}%' OR
-                CAST(created_at AS TEXT) ILIKE '%{search_value}%' OR 
-                CAST(updated_at AS TEXT) ILIKE '%{search_value}%'    
-            )""")
+async def logout_service():
+    response = JSONResponse(
+        status_code=200,
+        content={"message": "Logout successful"}
+    )
 
-        # filtering
-        _to = (
-            date.today()
-            if not filter_value.get("to_date")
-            else filter_value.get("to_date")
-        )
-        _from = (
-            date(1970, 1, 1)
-            if not filter_value.get("from_date")
-            else filter_value.get("from_date")
-        )
-        where.append(f""" created_at BETWEEN '{_from}' AND '{_to}' """)
-        where_str = f" WHERE {'AND'.join(where)} " if where else ""
-
-        order_str = (
-            f" ORDER BY {order_col} {order_col_dir} "
-            if order_col
-            and order_col_dir
-            and order_col_dir.upper() in ["ASC", "DESC"]
-            and order_col.lower()
-            in [
-                "userid",
-                "username",
-                "email",
-                "phonecontact",
-                "created_at",
-                "updated_at",
-            ]
-            else " ORDER BY username DESC "
-        )
-
-        total_rows = f"SELECT COUNT(userid) as FULL_COUNT FROM users {where_str}"
-
-        base_query = f"SELECT CAST(userid AS TEXT) as userid,username,email,phonecontact,to_char(created_at AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH12:MIAM') as created_at,to_char(updated_at AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH12:MIAM') as updated_at FROM users {where_str} {order_str} LIMIT {limit} OFFSET {offset}"
-        total_count = await db.get_many(total_rows, None)
-        print("total_count:", total_count)
-        result = await db.get_many(base_query, None)
-        print("results:", result)
-
-        return custom_response(
-            status_code=200,
-            message="Successfully fetched all users",
-            additional_response={
-                "data": result,
-                "total_count": total_count[0][0] if total_count else 0,
-            },
-        )
-    except Exception as e:
-        print("Error in get_all_users_service:", str(e))
-        traceback.print_exc()
-        return custom_response(
-            status_code=400,
-            message="Internal Error in get_all_users_service",
-            additional_response={"Error": str(e)},
-        )
+    response.delete_cookie(
+        key="access_token",
+        httponly=True,
+        secure=False,  # True in production with HTTPS
+        samesite="lax",
+        path="/"
+    )
+    return response

@@ -74,7 +74,7 @@ export default function AuthModel({ isOpen, onClose }) {
       const data = await res.json().catch(() => ({}));
 
       if (res.status >= 400 && res.status <= 599) {
-        toast.error(data.message || "Request failed. Please try again.", {
+        toast.error( data.additional_response?.error || data.message || "Request failed. Please try again.", {
           title: "Request failed",
         });
         return;

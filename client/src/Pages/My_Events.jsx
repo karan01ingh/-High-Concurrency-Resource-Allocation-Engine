@@ -10,6 +10,7 @@ const DEFAULT_EVENT_IMAGE =
 const updateEvent = async (event_id, eventData) => {
   const response = await fetch(`${UPDATE_EVENT_API}/${event_id}`, {
     method: "PUT",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
@@ -285,6 +286,7 @@ export default function MyEvents() {
     try {
       const response = await fetch(API_URL, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
