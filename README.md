@@ -1,5 +1,7 @@
 # 🚀 High-Concurrency Resource Allocation Engine
 
+## **Project Focus:** Backend Security · Concurrency Control · Distributed Systems · Database Consistency
+
 A security-focused backend system built to handle concurrent ticket reservations while preventing unauthorized access, duplicate bookings, and inventory overselling.
 
 **Tech Stack:** Python · FastAPI · PostgreSQL · Redis · Docker · JWT
@@ -89,4 +91,4 @@ API documentation: `http://localhost:8000/docs`
 ## DB Design
 <img width="1536" height="1024" alt="Event Booking System ER Diagram" src="https://github.com/user-attachments/assets/98a308c5-5523-494c-9c3f-2bbf6303137d" />
 
-**Project Focus:** Backend Security · Concurrency Control · Distributed Systems · Database Consistency
+
